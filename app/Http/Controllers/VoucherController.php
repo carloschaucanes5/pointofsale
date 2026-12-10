@@ -533,7 +533,7 @@ class VoucherController extends Controller
                     'from' => date('Y-m-d', strtotime($from)),
                     'to'   => date('Y-m-d', strtotime($to)),
                     'status_payment'=>$status_payment,
-                    'method_payment_selected'=>$method_payment_selected
+                    'method_payment'=>$method_payment_selected
                 ]);
 
 
