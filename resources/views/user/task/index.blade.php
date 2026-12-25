@@ -8,7 +8,7 @@
         <div class="container-fluid">
             <div class="row mb-2">
                 <div class="col-sm-6">
-                    <h1 class="m-0">TAREAS POR USUARIO</h1>
+                    <h4 class="m-0">TAREAS POR USUARIO</h4>
                 </div>
                 <div class="col-sm-6">
                     <ol class="breadcrumb float-sm-right">
@@ -27,29 +27,42 @@
                         <div class="col-xl-12">
                             <form action="{{route('user.task.index')}}" method="get">
                                 <div class="row">
-                                    <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12">
-                                        <div class="input-group mb-6">
-                                            <span class="input-group-text" id="basic-addon1"><i
-                                                    class="bi bi-search"></i></span>
-                                            <!--input type="text" class="form-control" name="searchText"
-                                                placeholder="Buscar Usuario" value="{{$searchText}}"
-                                                aria-label="campo busqueda" aria-describedby="button-addon2"-->
-                                            <select name="searchText" class="form-control">
-                                                @foreach ($users as $us )
-                                                    <option value="{{ $us->name }}"></option>
-                                                @endforeach
-                                            </select>
-
-                                            <button class="btn btn-outline-secondary" type="submit"
-                                                id="button-addon2">Buscar</button>
-                                        </div>
+                                    <div class="col-md-2">
+                                        <select class="form-control" name="statusTask">
+                                            <option value="">estado</option>
+                                            @foreach ($estados as $sta )
+                                                @if ($sta == $statusTask)
+                                                    <option value="{{ $sta }}" selected>{{$sta}}</option>
+                                                    @else
+                                                    <option value="{{ $sta }}">{{$sta}}</option>
+                                                @endif
+                                                
+                                            @endforeach
+                                        </select>                                        
                                     </div>
-                                    <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12">
-                                        <div class="input-group mb-6">
-                                            <span class="input-group-text" id="basic-addon1"><i
-                                                    class="bi bi-plus-circle-fill"></i></span>
+                                    <div class="col-md-3">
+                                        <select class="form-control" name="userTask">
+                                            <option value="">Usuario</option>
+                                            @foreach ($users as $use )
+                                                @if ($use->id == $userTask)
+                                                    <option value="{{ $use->id }}" selected>{{$use->name}}</option>
+                                                    @else
+                                                    <option value="{{ $use->id }}">{{$use->name}}</option>
+                                                @endif                                
+                                            @endforeach
+                                        </select>                                        
+                                    </div>
+                                    <div class="col-md-2">
+                                        <input name="startDate" type="date" class="form-control" value="{{\Carbon\Carbon::parse($startDate)->format('Y-m-d')}}" />
+                                    </div>
+                                    <div class="col-md-2">
+                                        <input name="endDate" type="date" class="form-control" value="{{\Carbon\Carbon::parse($endDate)->format('Y-m-d')}}"/>
+                                    </div>
+                                    <div class="col-md-1">
+                                        <button class="btn btn-outline-secondary" type="submit" id="button-addon2">Buscar</button>
+                                    </div>
+                                    <div class="col-md-1">
                                             <a href="{{route('user.task.create')}}" class="btn btn-success">Nueva</a>
-                                        </div>
                                     </div>
                                 </div>
                             </form>
@@ -62,7 +75,7 @@
             <div class="card-body">
             </div>
             <div class="table-responsive">
-                <table class="table table-hover mb-0">
+                <table class="table table-hover mb-0 table-sm small">
                     <thead>
                         <tr>
                             <th>Opciones</th>
@@ -80,9 +93,7 @@
                         @forEach($tasks as $task)
                             <tr>
                                 <td>
-                                    @if($users_id == $task->users_id)
-                                        <a href="{{route('user.task.edit',$task->task_id)}}" class="btn btn-warning btn-sm"><i class="bi bi-pen"></i></a>
-                                    @endif
+                                    <a href="{{route('user.task.edit',$task->task_id)}}" class="btn btn-warning btn-sm"><i class="bi bi-pen"></i></a>
                                     <!--button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#modal-delete-{{$task->task_id}}"><i class="bi bi-trash"></i></button-->
                                 </td>
                                 <td>{{ date('d/m/Y', strtotime($task->created_at)) }}</td>

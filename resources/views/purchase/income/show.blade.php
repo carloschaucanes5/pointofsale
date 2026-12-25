@@ -46,7 +46,7 @@
                 </div>
                 <div class="row">
                     <div class="col-md-12 table-responsive">
-                        <table class="table table-hover mb-1" id="detalles">
+                        <table class="table table-hover mb-1 table-sm small"  id="detalles">
                             <thead>
                                 <tr>
                                     <th>Producto</th>

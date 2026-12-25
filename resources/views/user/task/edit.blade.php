@@ -24,6 +24,16 @@
                     </div>
 
                     {{-- MENSAJES DE ERROR --}}
+                    @if (session('error'))
+                        <div class="alert alert-danger alert-dismissible fade show m-3" role="alert">
+                            <i class="fas fa-exclamation-circle mr-1"></i>
+                            {{ session('error') }}
+
+                            <button type="button" class="close" data-dismiss="alert">
+                                <span>&times;</span>
+                            </button>
+                        </div>
+                    @endif
                     @if ($errors->any())
 
                         <div class="alert alert-danger m-3">
@@ -198,21 +208,12 @@
                         </div>
 
                         <div class="card-footer">
-
-                            <button type="submit" class="btn btn-success mr-1">
-
-                                <i class="fas fa-save mr-1"></i>
-                                Actualizar
-
-                            </button>
-
-                            <a href="{{ url()->previous() }}" class="btn btn-danger">
-
-                                <i class="fas fa-times mr-1"></i>
-                                Cancelar
-
-                            </a>
-
+                            @if ($task->status != 'APROBADA')
+                                <button type="submit" class="btn btn-success mr-1">
+                                    <i class="fas fa-save mr-1"></i>
+                                    Actualizar
+                                </button>
+                            @endif
                         </div>
 
                     </form>
@@ -358,79 +359,85 @@
 
                         {{-- CONTENEDOR CON SCROLL --}}
 
-                        <div style="max-height: 400px;overflow-y: auto;padding-right: 8px;">
+                        <div style="max-height: 400px; overflow-y: auto; padding-right: 8px;">
 
                             @forelse ($responses as $response)
 
-                                <div class="card mb-3 shadow-sm">
+                                @php
+                                    $colores = [
+                                        ['fondo' => '#E3F2FD', 'borde' => '#2196F3'],
+                                        ['fondo' => '#E8F5E9', 'borde' => '#4CAF50'],
+                                        ['fondo' => '#FFF3E0', 'borde' => '#FF9800'],
+                                        ['fondo' => '#F3E5F5', 'borde' => '#9C27B0'],
+                                        ['fondo' => '#FCE4EC', 'borde' => '#E91E63'],
+                                        ['fondo' => '#E0F7FA', 'borde' => '#00BCD4'],
+                                        ['fondo' => '#FFFDE7', 'borde' => '#FBC02D'],
+                                        ['fondo' => '#ECEFF1', 'borde' => '#607D8B'],
+                                    ];
 
-                                    {{-- Cabecera respuesta --}}
-                                    <div class="card-header bg-light">
+                                    $indice = ($response->user_id ?? 0) % count($colores);
+                                    $color = $colores[$indice];
+                                @endphp
 
-                                        <div class="d-flex justify-content-between align-items-center">
+                                <div class="card mb-3 shadow-sm"
+                                    style="border-left: 5px solid {{ $color['borde'] }}; border-radius: 6px;">
 
-                                            <div>
+                                    {{-- Cabecera de la respuesta --}}
+                                    <div class="card-header"
+                                        style="background-color: {{ $color['fondo'] }};">
 
-                                                <strong>
+                                        <div class="d-flex justify-content-between align-items-center flex-wrap">
 
-                                                    <i class="fas fa-user mr-1"></i>
+                                            <strong>
+                                                <i class="fas fa-user-circle mr-1"
+                                                style="color: {{ $color['borde'] }};"></i>
 
-                                                    {{ $response->username ?? 'Usuario desconocido' }}
-
-                                                </strong>
-
-                                            </div>
+                                                {{ $response->username ?? 'Usuario desconocido' }}
+                                            </strong>
 
                                             <small class="text-muted">
-
                                                 <i class="far fa-clock mr-1"></i>
 
                                                 {{ \Carbon\Carbon::parse($response->created_at)->format('d/m/Y H:i') }}
-
                                             </small>
 
                                         </div>
 
                                     </div>
 
-
-                                    {{-- Contenido respuesta --}}
+                                    {{-- Contenido de la respuesta --}}
                                     <div class="card-body">
 
-                                        {{-- Texto de la respuesta --}}
                                         @if ($response->response)
 
                                             <div class="mb-3">
 
-                                                <strong class="d-block mb-1">
+                                                <strong class="d-block mb-2">
+                                                    <i class="fas fa-comment-dots mr-1"
+                                                    style="color: {{ $color['borde'] }};"></i>
                                                     Respuesta:
                                                 </strong>
 
-                                                <p class="mb-0">
-
+                                                <p class="mb-0" style="white-space: pre-line;">
                                                     {{ $response->response }}
-
                                                 </p>
 
                                             </div>
 
                                         @endif
 
-
-                                        {{-- Archivo adjunto --}}
+                                        {{-- Documento adjunto --}}
                                         @if ($response->attachment_path)
 
-                                            <div>
+                                            <div class="mt-2">
 
                                                 <strong class="d-block mb-2">
-
                                                     <i class="fas fa-paperclip mr-1"></i>
                                                     Archivo adjunto:
-
                                                 </strong>
 
                                                 <a href="{{ route('user.task.response.download', $response->id) }}"
-                                                    class="btn btn-sm btn-outline-primary">
+                                                class="btn btn-sm btn-outline-primary">
 
                                                     <i class="fas fa-download mr-1"></i>
                                                     Descargar documento
@@ -456,9 +463,9 @@
                                 </div>
 
                             @endforelse
-                            ```
 
                         </div>
+
 
 
                     </div>
