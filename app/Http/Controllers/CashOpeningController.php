@@ -78,23 +78,30 @@ class CashOpeningController extends Controller
                 'cash_id' => 'required|numeric',
                 'observations' => 'nullable|string',
             ]);
-            
-            $last_balances = DB::table("cash_balance")
-                             ->get();
 
-            $cash_opening = new CashOpening();
-            $cash_opening->users_id = auth()->user()->id;
-            $cash_opening->start_amount = $request->start_amount;
-            $cash_opening->end_amount = 0;
-            $cash_opening->opened_at = date("Y-m-d H:s:i");
-            $cash_opening->cashbox_name = $request->cashbox_name;
-            $cash_opening->location = $request->location;
-            $cash_opening->observations = $request->observations;
-            $cash_opening->cash_id = $request->cash_id;
-            $cash_opening->status = 'open';
-            $cash_opening->last_balances = json_encode($last_balances);
-            $cash_opening->end_balances = json_encode([]);
-            $cash_opening->save();
+            $count_opened = CashOpening::where('status', 'open')
+                ->where('cashbox_name', $request->cashbox_name)
+                ->where('location', $request->location)
+                ->exists();
+            if(!$count_opened){
+                $last_balances = DB::table("cash_balance")
+                                ->get();
+                $cash_opening = new CashOpening();
+                $cash_opening->users_id = auth()->user()->id;
+                $cash_opening->start_amount = $request->start_amount;
+                $cash_opening->end_amount = 0;
+                $cash_opening->opened_at = date("Y-m-d H:s:i");
+                $cash_opening->cashbox_name = $request->cashbox_name;
+                $cash_opening->location = $request->location;
+                $cash_opening->observations = $request->observations;
+                $cash_opening->cash_id = $request->cash_id;
+                $cash_opening->status = 'open';
+                $cash_opening->last_balances = json_encode($last_balances);
+                $cash_opening->end_balances = json_encode([]);
+                $cash_opening->save();
+            }else{
+                return back()->withErrors(['error' => 'Esta caja ya se encuentra abierta.'])->withInput();
+            }
 
             return redirect()->route('sale.create');
         } catch (ValidationException $e) {
